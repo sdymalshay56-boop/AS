@@ -1,0 +1,1718 @@
+!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>أفق المعرفة البرمجية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-primary: #0D47A1;
+            --bg-secondary: #1565C0;
+            --bg-card: rgba(25, 118, 210, 0.25);
+            --bg-card-border: rgba(66, 165, 245, 0.3);
+            --accent: #42A5F5;
+            --accent-hover: #1E88E5;
+            --pale: #BBDEFB;
+            --text-primary: #FFFFFF;
+            --text-secondary: #BBDEFB;
+            --code-bg: #0A1929;
+            --success: #4CAF50;
+            --error: #F44336;
+            --gold: #FFD700;
+            --pattern-color: rgba(66, 165, 245, 0.12);
+        }
+
+        .light-mode {
+            --bg-primary: #1565C0;
+            --bg-secondary: #1976D2;
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --bg-card-border: rgba(187, 222, 251, 0.8);
+            --text-primary: #FFFFFF;
+            --text-secondary: #E3F2FD;
+            --code-bg: #0D47A1;
+            --pattern-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .dark-mode {
+            --bg-primary: #0A1929;
+            --bg-secondary: #0D2137;
+            --bg-card: rgba(13, 71, 161, 0.3);
+            --bg-card-border: rgba(66, 165, 245, 0.2);
+            --text-primary: #FFFFFF;
+            --text-secondary: #BBDEFB;
+            --code-bg: #060F1A;
+            --pattern-color: rgba(66, 165, 245, 0.08);
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.4s, color 0.4s;
+        }
+
+        /* Geometric Background Pattern - Squares */
+        .geo-bg {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .geo-square {
+            position: absolute;
+            border: 2px solid var(--pattern-color);
+            border-radius: 6px;
+            animation: floatSquare linear infinite;
+        }
+
+        @keyframes floatSquare {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) rotate(180deg); opacity: 0; }
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes blink { 0%,50% { opacity: 1; } 51%,100% { opacity: 0; } }
+        @keyframes typing { from { width: 0; } to { width: 100%; } }
+        @keyframes confettiDrop {
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes scaleIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes pulseGlow {
+            0%,100% { box-shadow: 0 0 5px rgba(66,165,245,0.3); }
+            50% { box-shadow: 0 0 25px rgba(66,165,245,0.6); }
+        }
+        @keyframes slideInRight { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        .animate-fade { animation: fadeIn 0.5s ease forwards; }
+        .animate-slide-up { animation: slideUp 0.4s ease forwards; }
+        .animate-scale { animation: scaleIn 0.3s ease forwards; }
+        .animate-blink { animation: blink 1s step-end infinite; }
+
+        /* Screens */
+        .screen { display: none; position: relative; z-index: 1; min-height: 100vh; }
+        .screen.active { display: flex; flex-direction: column; }
+
+        /* Splash Screen */
+        #splash {
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .splash-logo {
+            width: 100px; height: 100px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: scaleIn 1s ease forwards;
+        }
+
+        .splash-title {
+            font-size: 28px;
+            font-weight: 800;
+            margin-top: 20px;
+            opacity: 0;
+            animation: fadeIn 1.5s ease 0.5s forwards;
+        }
+
+        .splash-subtitle {
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            color: var(--pale);
+            margin-top: 8px;
+            opacity: 0;
+            animation: fadeIn 1.5s ease 0.8s forwards;
+        }
+
+        .splash-cursor-line {
+            margin-top: 30px;
+            width: 250px;
+            height: 36px;
+            background: rgba(25,118,210,0.3);
+            border-radius: 10px;
+            border: 1px solid rgba(66,165,245,0.2);
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            color: var(--pale);
+            opacity: 0;
+            animation: fadeIn 1s ease 1.2s forwards;
+        }
+
+        .splash-cursor-line .cursor {
+            animation: blink 1s step-end infinite;
+            color: var(--accent);
+            margin-right: 2px;
+        }
+
+        /* Name Input */
+        #nameInput {
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .name-card {
+            background: var(--bg-card);
+            border: 1px solid var(--bg-card-border);
+            border-radius: 20px;
+            padding: 32px 24px;
+            width: 100%;
+            max-width: 380px;
+            backdrop-filter: blur(20px);
+            animation: scaleIn 0.5s ease forwards;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 2px solid rgba(66,165,245,0.3);
+            background: rgba(255,255,255,0.08);
+            color: var(--text-primary);
+            font-family: 'Tajawal', sans-serif;
+            font-size: 16px;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .input-field:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(66,165,245,0.3);
+        }
+
+        .input-field::placeholder { color: rgba(255,255,255,0.35); }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 14px;
+            border: none;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:active { transform: scale(0.96); }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover { background: var(--accent-hover); }
+
+        .btn-primary:disabled {
+            background: rgba(66,165,245,0.2);
+            color: rgba(255,255,255,0.3);
+            cursor: not-allowed;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--accent);
+            border: 2px solid var(--accent);
+        }
+
+        .btn-outline:hover { background: rgba(66,165,245,0.1); }
+
+        /* Header */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: rgba(13,71,161,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(66,165,245,0.15);
+        }
+
+        .dark-mode .app-header { background: rgba(10,25,41,0.9); }
+        .light-mode .app-header { background: rgba(21,101,192,0.9); }
+
+        .header-logo { display: flex; align-items: center; gap: 10px; }
+        .header-logo img { width: 32px; height: 32px; border-radius: 8px; }
+        .header-logo span { font-size: 14px; font-weight: 700; }
+
+        .header-actions { display: flex; align-items: center; gap: 8px; }
+
+        .icon-btn {
+            width: 36px; height: 36px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(25,118,210,0.35);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover { background: rgba(25,118,210,0.55); }
+        .icon-btn:active { transform: scale(0.9); }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 12px 4px 4px;
+            border-radius: 20px;
+            background: rgba(25,118,210,0.35);
+        }
+
+        .user-avatar {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .user-badge span { font-size: 12px; font-weight: 600; }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0; right: 0;
+            z-index: 30;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 8px 12px;
+            background: rgba(13,71,161,0.92);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(66,165,245,0.15);
+        }
+
+        .dark-mode .bottom-nav { background: rgba(10,25,41,0.95); }
+        .light-mode .bottom-nav { background: rgba(21,101,192,0.92); }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            padding: 6px 14px;
+            border-radius: 14px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 10px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .nav-item.active {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 4px 15px rgba(66,165,245,0.3);
+        }
+
+        .nav-item:active { transform: scale(0.9); }
+        .nav-item .nav-icon { font-size: 20px; }
+
+        /* Content area */
+        .content { padding: 16px 16px 80px; max-width: 500px; margin: 0 auto; width: 100%; }
+
+        /* Welcome Card */
+        .welcome-card {
+            background: var(--bg-card);
+            border: 1px solid var(--bg-card-border);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .welcome-card h2 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+        .welcome-card .encourage { font-size: 14px; color: var(--text-secondary); margin-bottom: 12px; }
+
+        .stats-row { display: flex; gap: 12px; }
+
+        .stat-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: rgba(66,165,245,0.2);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--pale);
+        }
+
+        /* Lesson Cards */
+        .lesson-card {
+            background: var(--bg-card);
+            border: 1px solid var(--bg-card-border);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .lesson-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+        .lesson-card:active { transform: scale(0.98); }
+
+        .lesson-card.completed { border-color: rgba(76,175,80,0.4); }
+
+        .lesson-icon {
+            width: 48px; height: 48px;
+            border-radius: 14px;
+            background: rgba(66,165,245,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .lesson-info { flex: 1; min-width: 0; }
+        .lesson-info h4 { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+        .lesson-info p { font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .check-mark {
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            background: var(--success);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .arrow { color: var(--accent); font-size: 18px; flex-shrink: 0; }
+
+        /* Lesson Detail */
+        .lesson-detail { animation: slideInRight 0.3s ease; }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-family: 'Tajawal', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 16px;
+            padding: 0;
+        }
+
+        .back-btn:hover { color: var(--text-primary); }
+
+        .detail-card {
+            background: var(--bg-card);
+            border: 1px solid var(--bg-card-border);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .detail-header { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+
+        .detail-icon {
+            width: 56px; height: 56px;
+            border-radius: 16px;
+            background: rgba(66,165,245,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            flex-shrink: 0;
+        }
+
+        .detail-title h1 { font-size: 20px; font-weight: 700; }
+        .detail-title p { font-size: 12px; color: var(--text-secondary); }
+
+        .lesson-content {
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--text-secondary);
+        }
+
+        .lesson-content .keyword {
+            color: var(--accent);
+            font-weight: 700;
+            font-family: 'Fira Code', monospace;
+            background: rgba(66,165,245,0.1);
+            padding: 1px 6px;
+            border-radius: 4px;
+        }
+
+        /* Code Explanation */
+        .code-explain {
+            background: var(--bg-card);
+            border: 1px solid var(--bg-card-border);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .code-explain h3 {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .code-line-explain {
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(66,165,245,0.08);
+        }
+
+        .code-line-explain .code-text {
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            color: var(--accent);
+            direction: ltr;
+            text-align: left;
+            display: block;
+            margin-bottom: 6px;
+            padding: 6px 10px;
+            background: var(--code-bg);
+            border-radius: 8px;
+        }
+
+        .code-line-explain .explain-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Activity Section */
+        .activity-section {
+            background: rgba(66,165,245,0.08);
+            border: 1px solid rgba(66,165,245,0.15);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .activity-section h3 {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .activity-section p { font-size: 13px; color: var(--text-secondary); margin-bottom: 12px; }
+
+        /* Code Editor */
+        .code-editor-wrap {
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(66,165,245,0.2);
+            margin-bottom: 12px;
+        }
+
+        .code-editor-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            background: var(--code-bg);
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            color: var(--accent);
+        }
+
+        .code-dots { display: flex; gap: 5px; }
+        .code-dots span { width: 10px; height: 10px; border-radius: 50%; }
+
+        .code-editor {
+            width: 100%;
+            min-height: 100px;
+            padding: 14px;
+            background: var(--code-bg);
+            color: var(--pale);
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            line-height: 1.7;
+            border: none;
+            outline: none;
+            resize: vertical;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .code-editor::placeholder { color: rgba(187,222,251,0.3); }
+
+        .action-btns { display: flex; gap: 8px; margin-bottom: 12px; }
+        .action-btns .btn { flex: 1; padding: 12px; font-size: 14px; }
+
+        /* Result Box */
+        .result-box {
+            padding: 14px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            animation: slideUp 0.3s ease;
+            margin-bottom: 12px;
+        }
+
+        .result-box.success {
+            background: rgba(76,175,80,0.15);
+            border: 1px solid rgba(76,175,80,0.3);
+            color: #66BB6A;
+        }
+
+        .result-box.error {
+            background: rgba(244,67,54,0.15);
+            border: 1px solid rgba(244,67,54,0.3);
+            color: #EF5350;
+        }
+
+        .hint-text {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        /* Nav Buttons */
+        .nav-btns { display: flex; gap: 8px; margin-top: 8px; }
+        .nav-btns .btn { flex: 1; padding: 12px; font-size: 14px; }
+
+        .btn-secondary {
+            background: rgba(25,118,210,0.3);
+            color: var(--pale);
+            border: none;
+        }
+
+        .btn-secondary:hover { background: rgba(25,118,210,0.5); }
+
+        /* Challenge Card */
+        .challenge-card {
+            background: rgba(66,165,245,0.15);
+            border: 1px solid rgba(66,165,245,0.3);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .challenge-card:hover { transform: translateY(-2px); }
+        .challenge-card:active { transform: scale(0.98); }
+
+        .challenge-num {
+            width: 40px; height: 40px;
+            border-radius: 12px;
+            background: var(--accent);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* Profile */
+        .profile-avatar-wrap { text-align: center; margin-bottom: 16px; position: relative; display: inline-block; }
+
+        .profile-avatar {
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 700;
+            color: white;
+            border: 4px solid var(--pale);
+            margin: 0 auto;
+        }
+
+        .level-badge {
+            position: absolute;
+            bottom: -4px;
+            right: calc(50% - 52px);
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            background: var(--gold);
+            color: #0D47A1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(13,71,161,0.5);
+            margin: 12px 0 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+            transition: width 0.5s;
+        }
+
+        .stats-grid {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 16px;
+        }
+
+        .stat-item { text-align: center; }
+        .stat-item .stat-num { font-size: 20px; font-weight: 700; color: var(--accent); }
+        .stat-item .stat-label { font-size: 11px; color: var(--text-secondary); }
+
+        .stat-divider { width: 1px; background: rgba(66,165,245,0.2); }
+
+        /* Settings */
+        .settings-card {
+            background: var(--bg-card);
+            border: 1px solid var(--bg-card-border);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .settings-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(66,165,245,0.1);
+        }
+
+        .setting-row:last-child { border-bottom: none; }
+
+        .setting-label { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+
+        .setting-btn {
+            padding: 6px 14px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(66,165,245,0.2);
+            color: var(--pale);
+            font-family: 'Tajawal', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .setting-btn:hover { background: rgba(66,165,245,0.4); }
+        .setting-btn:active { transform: scale(0.95); }
+
+        /* Achievement */
+        .achievement-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            border-radius: 12px;
+            margin-bottom: 6px;
+            border: 1px solid rgba(66,165,245,0.1);
+            transition: all 0.2s;
+        }
+
+        .achievement-item.unlocked {
+            background: rgba(255,215,0,0.08);
+            border-color: rgba(255,215,0,0.25);
+        }
+
+        .achievement-item.locked { opacity: 0.4; }
+
+        .achievement-icon { font-size: 28px; }
+        .achievement-info h4 { font-size: 13px; font-weight: 700; }
+        .achievement-info p { font-size: 11px; color: var(--text-secondary); }
+
+        /* Login Form */
+        .login-form { margin-top: 12px; animation: slideUp 0.3s ease; }
+        .login-form .input-field { margin-bottom: 10px; text-align: right; font-size: 14px; }
+        .login-form .btn { margin-bottom: 8px; }
+
+        .forgot-link {
+            display: block;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .forgot-link:hover { color: var(--pale); }
+
+        /* Confetti */
+        .confetti-piece {
+            position: fixed;
+            width: 10px; height: 10px;
+            z-index: 100;
+            animation: confettiDrop 2s ease-out forwards;
+        }
+
+        /* Responsive */
+        @media (max-width: 400px) {
+            .splash-title { font-size: 22px; }
+            .content { padding: 12px 12px 80px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Geometric Background -->
+    <div class="geo-bg" id="geoBg"></div>
+
+    <!-- SPLASH SCREEN -->
+    <div id="splash" class="screen active">
+        <img src="https://mgx-backend-cdn.metadl.com/generate/images/1092407/2026-04-06/8397b4a0-acf9-4623-bfde-5fdc4ca5f673.png" alt="Logo" class="splash-logo">
+        <h1 class="splash-title">أفق المعرفة البرمجية</h1>
+        <p class="splash-subtitle">Programming Knowledge Horizon</p>
+        <div class="splash-cursor-line">
+            <span style="opacity:0.5">›</span>&nbsp;
+            <span id="splashTyping"></span>
+            <span class="cursor">|</span>
+        </div>
+    </div>
+
+    <!-- NAME INPUT SCREEN -->
+    <div id="nameInput" class="screen">
+        <img src="https://mgx-backend-cdn.metadl.com/generate/images/1092407/2026-04-06/8397b4a0-acf9-4623-bfde-5fdc4ca5f673.png" alt="Logo" style="width:90px;height:90px;border-radius:18px;box-shadow:0 15px 40px rgba(0,0,0,0.3);margin-bottom:16px;">
+        <h1 style="font-size:24px;font-weight:800;margin-bottom:4px;">أفق المعرفة البرمجية</h1>
+        <p style="font-family:'Inter',sans-serif;font-size:14px;color:var(--pale);margin-bottom:24px;">Programming Knowledge Horizon</p>
+        <div class="name-card">
+            <h2 style="font-size:20px;text-align:center;margin-bottom:6px;">مرحباً بك! 👋</h2>
+            <p style="font-size:13px;color:var(--text-secondary);text-align:center;margin-bottom:20px;">أدخل اسمك لنبدأ رحلة التعلم</p>
+            <input type="text" id="nameField" class="input-field" placeholder="اكتب اسمك هنا..." style="margin-bottom:14px;">
+            <button class="btn btn-primary" id="startBtn" disabled onclick="submitName()">🚀 ابدأ الرحلة</button>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="mainApp" class="screen">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-logo">
+                <img src="https://mgx-backend-cdn.metadl.com/generate/images/1092407/2026-04-06/8397b4a0-acf9-4623-bfde-5fdc4ca5f673.png" alt="Logo">
+                <span id="headerTitle">أفق المعرفة</span>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="toggleLang()" title="تغيير اللغة">🌐</button>
+                <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="تغيير المظهر">🌙</button>
+                <div class="user-badge">
+                    <div class="user-avatar" id="headerAvatar">?</div>
+                    <span id="headerName">...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <div class="content" id="mainContent"></div>
+
+        <!-- Bottom Nav -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-tab="lessons" onclick="switchTab('lessons')">
+                <span class="nav-icon">📚</span>
+                <span id="navLessons">الدروس</span>
+            </button>
+            <button class="nav-item" data-tab="tasks" onclick="switchTab('tasks')">
+                <span class="nav-icon">✏️</span>
+                <span id="navTasks">المهام</span>
+            </button>
+            <button class="nav-item" data-tab="challenges" onclick="switchTab('challenges')">
+                <span class="nav-icon">🏆</span>
+                <span id="navChallenges">التحديات</span>
+            </button>
+            <button class="nav-item" data-tab="profile" onclick="switchTab('profile')">
+                <span class="nav-icon">👤</span>
+                <span id="navProfile">الملف</span>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+    // ============ APP STATE ============
+    const state = {
+        name: localStorage.getItem('hz_name') || '',
+        lang: localStorage.getItem('hz_lang') || 'ar',
+        theme: localStorage.getItem('hz_theme') || 'default',
+        completedLessons: JSON.parse(localStorage.getItem('hz_lessons') || '[]'),
+        completedTasks: JSON.parse(localStorage.getItem('hz_tasks') || '[]'),
+        completedChallenges: JSON.parse(localStorage.getItem('hz_challenges') || '[]'),
+        points: parseInt(localStorage.getItem('hz_points') || '0'),
+        level: parseInt(localStorage.getItem('hz_level') || '1'),
+        codeRuns: parseInt(localStorage.getItem('hz_runs') || '0'),
+        isLoggedIn: localStorage.getItem('hz_logged') === 'true',
+        email: localStorage.getItem('hz_email') || '',
+        currentTab: 'lessons',
+        currentLesson: null,
+    };
+
+    function saveState() {
+        localStorage.setItem('hz_name', state.name);
+        localStorage.setItem('hz_lang', state.lang);
+        localStorage.setItem('hz_theme', state.theme);
+        localStorage.setItem('hz_lessons', JSON.stringify(state.completedLessons));
+        localStorage.setItem('hz_tasks', JSON.stringify(state.completedTasks));
+        localStorage.setItem('hz_challenges', JSON.stringify(state.completedChallenges));
+        localStorage.setItem('hz_points', state.points);
+        localStorage.setItem('hz_level', state.level);
+        localStorage.setItem('hz_runs', state.codeRuns);
+        localStorage.setItem('hz_logged', state.isLoggedIn);
+        localStorage.setItem('hz_email', state.email);
+    }
+
+    function addPoints(pts) {
+        state.points += pts;
+        state.level = Math.floor(state.points / 150) + 1;
+        saveState();
+    }
+
+    // ============ TRANSLATIONS ============
+    const i18n = {
+        ar: {
+            appName: 'أفق المعرفة البرمجية',
+            welcome: 'مرحباً',
+            subtitle: 'ماذا تريد أن تتعلم اليوم؟',
+            lessons: 'الدروس', tasks: 'المهام', challenges: 'التحديات', profile: 'الملف',
+            tryCode: '▶ جرب الكود', showResult: '👁 النتيجة', next: 'التالي ←', prev: '→ السابق',
+            back: '→ رجوع', activity: '🎯 النشاط', codeExplain: '📖 شرح الكود',
+            level: 'المستوى', points: 'نقطة', achievements: 'الإنجازات', settings: 'الإعدادات',
+            language: 'اللغة', themeLabel: 'المظهر', dark: 'داكن', light: 'فاتح',
+            login: 'تسجيل الدخول', email: 'البريد الإلكتروني', password: 'كلمة المرور',
+            loginBtn: 'تسجيل الدخول', createAccount: 'إنشاء حساب', forgot: 'نسيت كلمة المرور؟',
+            logout: 'تسجيل الخروج', correct: '🎉 أحسنت! إجابة صحيحة', incorrect: '💪 حاول مرة أخرى!',
+            dailyTasks: 'المهام اليومية', dailyChallenges: 'التحديات اليومية',
+            encouragements: [
+                'أنت رائع يا {name}! 🌟', 'استمر يا {name}، أنت تتقدم! 🚀',
+                'عمل ممتاز يا {name}! 💪', 'يا {name}، أنت نجم البرمجة! ⭐'
+            ],
+            achievementsList: [
+                { id:1, title:'المبتدئ', desc:'أكمل أول درس', icon:'🌟' },
+                { id:2, title:'المثابر', desc:'أكمل 3 دروس', icon:'🔥' },
+                { id:3, title:'البطل', desc:'أكمل جميع الدروس', icon:'🏆' },
+                { id:4, title:'المتحدي', desc:'أكمل تحدي يومي', icon:'⚡' },
+                { id:5, title:'المبرمج', desc:'نفّذ 10 أكواد', icon:'💻' },
+            ],
+            lessons: [
+                {
+                    id:1, title:'مقدمة عن البرمجة', desc:'المفاهيم الأساسية للغات البرمجة', icon:'💻',
+                    content:'البرمجة هي فن كتابة تعليمات يفهمها الحاسوب لتنفيذ مهام محددة. تخيل أنك تعطي وصفة طبخ لشخص — كل خطوة يجب أن تكون واضحة ومرتبة.\n\nلغة <keyword>Python</keyword> هي من أسهل اللغات للمبتدئين. تتميز ببساطتها وقربها من اللغة الإنجليزية. تُستخدم في تطوير المواقع، الذكاء الاصطناعي، وتحليل البيانات.\n\nأول أمر ستتعلمه هو <keyword>print()</keyword> الذي يطبع نصاً على الشاشة.',
+                    code: 'print("Hello, World!")\nprint("مرحباً بالبرمجة!")',
+                    codeExplain: [
+                        { code: 'print("Hello, World!")', explain: '<keyword>print</keyword> هي دالة (أمر) تطبع النص على الشاشة. النص يكون بين علامتي تنصيص " ". هنا نطبع "Hello, World!" وهي أول جملة يتعلمها كل مبرمج!' },
+                        { code: 'print("مرحباً بالبرمجة!")', explain: 'نفس الأمر <keyword>print</keyword> لكن هذه المرة نطبع نصاً عربياً. Python تدعم جميع اللغات!' }
+                    ],
+                    activity: 'اكتب كود يطبع "مرحباً بالبرمجة!" على الشاشة',
+                    answer: 'print',
+                    hint: 'استخدم print() وضع النص بين علامتي تنصيص'
+                },
+                {
+                    id:2, title:'المتغيرات والثوابت', desc:'تعلم تخزين البيانات في المتغيرات', icon:'📦',
+                    content:'المتغير هو مثل صندوق تضع فيه قيمة. يمكنك تسميته بأي اسم وتغيير محتواه لاحقاً.\n\nفي <keyword>Python</keyword> لا تحتاج لتحديد نوع المتغير — فقط اكتب الاسم ثم علامة = ثم القيمة.\n\nأنواع البيانات الأساسية:\n• الأرقام: <keyword>int</keyword> (أعداد صحيحة) و <keyword>float</keyword> (أعداد عشرية)\n• النصوص: <keyword>str</keyword> (سلسلة نصية)\n• المنطقية: <keyword>bool</keyword> (صح أو خطأ)',
+                    code: 'age = 15\nname = "أحمد"\nprint("اسمي", name)\nprint("عمري", age)',
+                    codeExplain: [
+                        { code: 'age = 15', explain: 'أنشأنا متغيراً اسمه <keyword>age</keyword> (العمر) وأعطيناه القيمة 15. علامة <keyword>=</keyword> تعني "خزّن هذه القيمة".' },
+                        { code: 'name = "أحمد"', explain: 'متغير نصي اسمه <keyword>name</keyword> يحتوي على النص "أحمد". النصوص تكون بين علامتي تنصيص.' },
+                        { code: 'print("اسمي", name)', explain: '<keyword>print</keyword> يطبع النص "اسمي" ثم قيمة المتغير <keyword>name</keyword>. الفاصلة تضيف مسافة بينهما.' },
+                        { code: 'print("عمري", age)', explain: 'نطبع النص "عمري" مع قيمة المتغير <keyword>age</keyword> الذي يساوي 15.' }
+                    ],
+                    activity: 'اكتب كود يعرّف متغير باسم age وقيمته 15 ثم اطبعه',
+                    answer: 'age',
+                    hint: 'عرّف المتغير بـ age = 15 ثم استخدم print(age)'
+                },
+                {
+                    id:3, title:'الشروط والقرارات', desc:'تعلم اتخاذ القرارات باستخدام if-else', icon:'🔀',
+                    content:'الشروط تجعل البرنامج "يفكر" ويتخذ قرارات مختلفة. مثل: إذا كان الجو حاراً → البس ملابس خفيفة، وإلا → البس جاكيت.\n\nنستخدم <keyword>if</keyword> للتحقق من شرط، و <keyword>else</keyword> للبديل. يمكن إضافة <keyword>elif</keyword> لشروط إضافية.\n\nعلامات المقارنة:\n• <keyword>==</keyword> يساوي\n• <keyword>!=</keyword> لا يساوي\n• <keyword>></keyword> أكبر من\n• <keyword><</keyword> أصغر من\n• <keyword>>=</keyword> أكبر من أو يساوي',
+                    code: 'age = 20\nif age >= 18:\n    print("بالغ ✅")\nelse:\n    print("قاصر ❌")',
+                    codeExplain: [
+                        { code: 'age = 20', explain: 'عرّفنا متغير <keyword>age</keyword> بقيمة 20.' },
+                        { code: 'if age >= 18:', explain: '<keyword>if</keyword> تتحقق من الشرط: هل العمر أكبر من أو يساوي 18؟ النقطتان <keyword>:</keyword> تبدأ كتلة الكود.' },
+                        { code: '    print("بالغ ✅")', explain: 'إذا تحقق الشرط (العمر 18 أو أكثر) يُنفّذ هذا السطر. لاحظ المسافة البادئة (4 مسافات) — هي ضرورية في Python!' },
+                        { code: 'else:', explain: '<keyword>else</keyword> تعني "وإلا" — تُنفّذ إذا لم يتحقق الشرط.' },
+                        { code: '    print("قاصر ❌")', explain: 'يُنفّذ هذا السطر إذا كان العمر أقل من 18.' }
+                    ],
+                    activity: 'اكتب كود يتحقق إذا كان العمر 18 أو أكثر يطبع "بالغ" وإلا "قاصر"',
+                    answer: 'if',
+                    hint: 'استخدم if age >= 18: ثم print وبعدها else:'
+                },
+                {
+                    id:4, title:'الحلقات (Loops)', desc:'تكرار العمليات بسهولة', icon:'🔄',
+                    content:'الحلقات توفر عليك كتابة نفس الكود مراراً. بدلاً من كتابة <keyword>print</keyword> خمس مرات، تكتب حلقة واحدة!\n\nحلقة <keyword>for</keyword>: تُستخدم عندما تعرف عدد التكرارات.\nحلقة <keyword>while</keyword>: تستمر طالما الشرط صحيح.\n\n<keyword>range(1, 6)</keyword> تُنتج الأرقام من 1 إلى 5 (لا تشمل 6).',
+                    code: 'for i in range(1, 6):\n    print("العدد:", i)\n\nprint("انتهى العد! 🎉")',
+                    codeExplain: [
+                        { code: 'for i in range(1, 6):', explain: '<keyword>for</keyword> تبدأ حلقة تكرار. <keyword>i</keyword> متغير يأخذ قيمة مختلفة كل مرة. <keyword>range(1, 6)</keyword> تُنتج الأرقام 1, 2, 3, 4, 5.' },
+                        { code: '    print("العدد:", i)', explain: 'في كل دورة من الحلقة، يُطبع "العدد:" مع القيمة الحالية لـ <keyword>i</keyword>. المسافة البادئة تعني أن هذا السطر داخل الحلقة.' },
+                        { code: 'print("انتهى العد! 🎉")', explain: 'هذا السطر خارج الحلقة (بدون مسافة بادئة) فيُنفّذ مرة واحدة بعد انتهاء الحلقة.' }
+                    ],
+                    activity: 'اكتب كود يطبع الأعداد من 1 إلى 5 باستخدام حلقة for',
+                    answer: 'for',
+                    hint: 'استخدم for i in range(1, 6): ثم print(i)'
+                },
+                {
+                    id:5, title:'القوائم والمصفوفات', desc:'تخزين مجموعة بيانات في مكان واحد', icon:'📋',
+                    content:'القائمة (<keyword>List</keyword>) مثل درج فيه عدة أشياء مرتبة. يمكنك إضافة عناصر، حذفها، أو البحث فيها.\n\nتُنشأ القائمة باستخدام الأقواس المربعة <keyword>[]</keyword> والعناصر تُفصل بفواصل.\n\nعمليات مهمة:\n• <keyword>append()</keyword> لإضافة عنصر\n• <keyword>len()</keyword> لمعرفة عدد العناصر\n• <keyword>for</keyword> للمرور على كل عنصر',
+                    code: 'friends = ["علي", "سارة", "نورة"]\nfor friend in friends:\n    print("مرحباً يا", friend, "👋")\n\nprint("عدد الأصدقاء:", len(friends))',
+                    codeExplain: [
+                        { code: 'friends = ["علي", "سارة", "نورة"]', explain: 'أنشأنا قائمة اسمها <keyword>friends</keyword> تحتوي 3 أسماء. الأقواس المربعة <keyword>[]</keyword> تُنشئ القائمة والفواصل تفصل العناصر.' },
+                        { code: 'for friend in friends:', explain: 'حلقة <keyword>for</keyword> تمر على كل عنصر في القائمة. المتغير <keyword>friend</keyword> يأخذ قيمة عنصر مختلف كل مرة.' },
+                        { code: '    print("مرحباً يا", friend, "👋")', explain: 'في كل دورة نطبع رسالة ترحيب مع اسم الصديق الحالي.' },
+                        { code: 'print("عدد الأصدقاء:", len(friends))', explain: '<keyword>len()</keyword> تُرجع عدد عناصر القائمة. هنا ستطبع 3.' }
+                    ],
+                    activity: 'أنشئ قائمة بأسماء 3 أصدقاء واطبع كل اسم باستخدام حلقة',
+                    answer: 'for',
+                    hint: 'أنشئ القائمة بـ [] ثم استخدم for للمرور عليها'
+                }
+            ],
+            tasks: [
+                { id:1, title:'تعريف متغير', desc:'اكتب كود لتعريف متغير باسم score وقيمة 100 ثم اطبعه.', code:'score = 100\nprint(score)', answer:'score', hint:'استخدم = لتعريف المتغير و print() لطباعته' },
+                { id:2, title:'شرط بسيط', desc:'اكتب كود يتحقق إذا كان العمر 18 أو أكثر يطبع "بالغ".', code:'age = 20\nif age >= 18:\n    print("بالغ")\nelse:\n    print("قاصر")', answer:'if', hint:'استخدم if و else للتحقق من العمر' }
+            ],
+            challenges: [
+                { id:1, title:'الأعداد الزوجية', desc:'اطبع كل الأعداد الزوجية من 2 إلى 20', code:'for i in range(2, 21, 2):\n    print(i)' },
+                { id:2, title:'جمع عناصر قائمة', desc:'اجمع عناصر قائمة: [1, 3, 5, 7]', code:'numbers = [1, 3, 5, 7]\ntotal = sum(numbers)\nprint("المجموع:", total)' },
+                { id:3, title:'عكس النص', desc:'اطبع اسم المستخدم بالعكس', code:'name = "Ahmed"\nprint(name[::-1])' }
+            ]
+        },
+        en: {
+            appName: 'Programming Knowledge Horizon',
+            welcome: 'Welcome',
+            subtitle: 'What do you want to learn today?',
+            lessons: 'Lessons', tasks: 'Tasks', challenges: 'Challenges', profile: 'Profile',
+            tryCode: '▶ Try Code', showResult: '👁 Result', next: 'Next →', prev: '← Previous',
+            back: '← Back', activity: '🎯 Activity', codeExplain: '📖 Code Explanation',
+            level: 'Level', points: 'Points', achievements: 'Achievements', settings: 'Settings',
+            language: 'Language', themeLabel: 'Theme', dark: 'Dark', light: 'Light',
+            login: 'Login', email: 'Email', password: 'Password',
+            loginBtn: 'Login', createAccount: 'Create Account', forgot: 'Forgot Password?',
+            logout: 'Logout', correct: '🎉 Great job! Correct!', incorrect: '💪 Try again!',
+            dailyTasks: 'Daily Tasks', dailyChallenges: 'Daily Challenges',
+            encouragements: [
+                "You're awesome {name}! 🌟", "Keep going {name}! 🚀",
+                "Excellent work {name}! 💪", "{name}, you're a coding star! ⭐"
+            ],
+            achievementsList: [
+                { id:1, title:'Beginner', desc:'Complete first lesson', icon:'🌟' },
+                { id:2, title:'Persistent', desc:'Complete 3 lessons', icon:'🔥' },
+                { id:3, title:'Champion', desc:'Complete all lessons', icon:'🏆' },
+                { id:4, title:'Challenger', desc:'Complete a daily challenge', icon:'⚡' },
+                { id:5, title:'Programmer', desc:'Execute 10 codes', icon:'💻' },
+            ],
+            lessons: [
+                {
+                    id:1, title:'Introduction to Programming', desc:'Basic concepts of programming languages', icon:'💻',
+                    content:'Programming is the art of writing instructions that a computer understands. Think of it like giving a recipe — each step must be clear and ordered.\n\n<keyword>Python</keyword> is one of the easiest languages for beginners. It\'s simple and close to English. Used in web development, AI, and data analysis.\n\nThe first command you\'ll learn is <keyword>print()</keyword> which displays text on screen.',
+                    code: 'print("Hello, World!")\nprint("Welcome to Programming!")',
+                    codeExplain: [
+                        { code: 'print("Hello, World!")', explain: '<keyword>print</keyword> is a function (command) that displays text on screen. Text goes between quotation marks " ". Here we print "Hello, World!" — the first sentence every programmer learns!' },
+                        { code: 'print("Welcome to Programming!")', explain: 'Same <keyword>print</keyword> command but with different text. You can print anything between the quotes!' }
+                    ],
+                    activity: 'Write code that prints "Hello Programming!" on screen',
+                    answer: 'print', hint: 'Use print() and put text between quotation marks'
+                },
+                {
+                    id:2, title:'Variables and Constants', desc:'Learn to store data in variables', icon:'📦',
+                    content:'A variable is like a box where you store a value. You can name it anything and change its content later.\n\nIn <keyword>Python</keyword> you don\'t need to specify the type — just write the name, then = then the value.\n\nBasic data types:\n• Numbers: <keyword>int</keyword> (whole numbers) and <keyword>float</keyword> (decimals)\n• Text: <keyword>str</keyword> (string)\n• Boolean: <keyword>bool</keyword> (True or False)',
+                    code: 'age = 15\nname = "Ahmed"\nprint("My name is", name)\nprint("My age is", age)',
+                    codeExplain: [
+                        { code: 'age = 15', explain: 'We created a variable called <keyword>age</keyword> and gave it the value 15. The <keyword>=</keyword> sign means "store this value".' },
+                        { code: 'name = "Ahmed"', explain: 'A text variable called <keyword>name</keyword> containing "Ahmed". Text values go between quotation marks.' },
+                        { code: 'print("My name is", name)', explain: '<keyword>print</keyword> displays "My name is" then the value of <keyword>name</keyword>. The comma adds a space between them.' },
+                        { code: 'print("My age is", age)', explain: 'We print "My age is" with the value of <keyword>age</keyword> which equals 15.' }
+                    ],
+                    activity: 'Write code that defines a variable age with value 15 and prints it',
+                    answer: 'age', hint: 'Define with age = 15 then use print(age)'
+                },
+                {
+                    id:3, title:'Conditions and Decisions', desc:'Learn decision-making with if-else', icon:'🔀',
+                    content:'Conditions make programs "think" and make decisions. Like: if it\'s hot → wear light clothes, else → wear a jacket.\n\nWe use <keyword>if</keyword> to check a condition, and <keyword>else</keyword> for the alternative. Add <keyword>elif</keyword> for extra conditions.\n\nComparison operators:\n• <keyword>==</keyword> equals\n• <keyword>!=</keyword> not equals\n• <keyword>></keyword> greater than\n• <keyword><</keyword> less than\n• <keyword>>=</keyword> greater or equal',
+                    code: 'age = 20\nif age >= 18:\n    print("Adult ✅")\nelse:\n    print("Minor ❌")',
+                    codeExplain: [
+                        { code: 'age = 20', explain: 'We defined variable <keyword>age</keyword> with value 20.' },
+                        { code: 'if age >= 18:', explain: '<keyword>if</keyword> checks the condition: is age greater than or equal to 18? The colon <keyword>:</keyword> starts the code block.' },
+                        { code: '    print("Adult ✅")', explain: 'If the condition is true (age 18+), this line runs. Notice the indentation (4 spaces) — it\'s required in Python!' },
+                        { code: 'else:', explain: '<keyword>else</keyword> means "otherwise" — runs if the condition is false.' },
+                        { code: '    print("Minor ❌")', explain: 'This line runs if age is less than 18.' }
+                    ],
+                    activity: 'Write code that checks if age is 18+ prints "Adult" else "Minor"',
+                    answer: 'if', hint: 'Use if age >= 18: then print, then else:'
+                },
+                {
+                    id:4, title:'Loops', desc:'Repeat operations easily', icon:'🔄',
+                    content:'Loops save you from writing the same code repeatedly. Instead of writing <keyword>print</keyword> five times, write one loop!\n\n<keyword>for</keyword> loop: used when you know the number of iterations.\n<keyword>while</keyword> loop: continues while condition is true.\n\n<keyword>range(1, 6)</keyword> produces numbers 1 to 5 (doesn\'t include 6).',
+                    code: 'for i in range(1, 6):\n    print("Number:", i)\n\nprint("Done counting! 🎉")',
+                    codeExplain: [
+                        { code: 'for i in range(1, 6):', explain: '<keyword>for</keyword> starts a loop. <keyword>i</keyword> takes a different value each time. <keyword>range(1, 6)</keyword> produces 1, 2, 3, 4, 5.' },
+                        { code: '    print("Number:", i)', explain: 'Each iteration prints "Number:" with the current value of <keyword>i</keyword>. Indentation means this line is inside the loop.' },
+                        { code: 'print("Done counting! 🎉")', explain: 'This line is outside the loop (no indentation) so it runs once after the loop finishes.' }
+                    ],
+                    activity: 'Write code that prints numbers 1 to 5 using a for loop',
+                    answer: 'for', hint: 'Use for i in range(1, 6): then print(i)'
+                },
+                {
+                    id:5, title:'Lists and Arrays', desc:'Store multiple data in one place', icon:'📋',
+                    content:'A <keyword>List</keyword> is like a drawer with several ordered items. You can add, remove, or search items.\n\nCreate a list using square brackets <keyword>[]</keyword> with items separated by commas.\n\nImportant operations:\n• <keyword>append()</keyword> to add an item\n• <keyword>len()</keyword> to get the count\n• <keyword>for</keyword> to iterate through items',
+                    code: 'friends = ["Ali", "Sara", "Nora"]\nfor friend in friends:\n    print("Hello", friend, "👋")\n\nprint("Total friends:", len(friends))',
+                    codeExplain: [
+                        { code: 'friends = ["Ali", "Sara", "Nora"]', explain: 'We created a list called <keyword>friends</keyword> with 3 names. Square brackets <keyword>[]</keyword> create the list, commas separate items.' },
+                        { code: 'for friend in friends:', explain: '<keyword>for</keyword> loop iterates through each item. Variable <keyword>friend</keyword> takes a different name each time.' },
+                        { code: '    print("Hello", friend, "👋")', explain: 'Each iteration prints a greeting with the current friend\'s name.' },
+                        { code: 'print("Total friends:", len(friends))', explain: '<keyword>len()</keyword> returns the number of items. Here it prints 3.' }
+                    ],
+                    activity: 'Create a list of 3 friend names and print each using a loop',
+                    answer: 'for', hint: 'Create list with [] then use for to iterate'
+                }
+            ],
+            tasks: [
+                { id:1, title:'Define a Variable', desc:'Write code to define score = 100 and print it.', code:'score = 100\nprint(score)', answer:'score', hint:'Use = to define and print() to display' },
+                { id:2, title:'Simple Condition', desc:'Write code that checks if age is 18+ and prints "Adult".', code:'age = 20\nif age >= 18:\n    print("Adult")\nelse:\n    print("Minor")', answer:'if', hint:'Use if and else to check age' }
+            ],
+            challenges: [
+                { id:1, title:'Even Numbers', desc:'Print all even numbers from 2 to 20', code:'for i in range(2, 21, 2):\n    print(i)' },
+                { id:2, title:'Sum List', desc:'Sum elements of [1, 3, 5, 7]', code:'numbers = [1, 3, 5, 7]\ntotal = sum(numbers)\nprint("Sum:", total)' },
+                { id:3, title:'Reverse Text', desc:'Print a name reversed', code:'name = "Ahmed"\nprint(name[::-1])' }
+            ]
+        }
+    };
+
+    function T() { return i18n[state.lang]; }
+
+    // ============ GEOMETRIC BACKGROUND ============
+    function createGeoBg() {
+        const bg = document.getElementById('geoBg');
+        bg.innerHTML = '';
+        for (let i = 0; i < 25; i++) {
+            const sq = document.createElement('div');
+            sq.className = 'geo-square';
+            const size = 20 + Math.random() * 50;
+            sq.style.width = size + 'px';
+            sq.style.height = size + 'px';
+            sq.style.left = Math.random() * 100 + '%';
+            sq.style.animationDuration = (12 + Math.random() * 18) + 's';
+            sq.style.animationDelay = (Math.random() * 15) + 's';
+            // Some squares are rotated diamonds
+            if (Math.random() > 0.5) {
+                sq.style.transform = 'rotate(45deg)';
+            }
+            bg.appendChild(sq);
+        }
+    }
+
+    // ============ CONFETTI ============
+    function showConfetti() {
+        const colors = ['#42A5F5','#FFD700','#4CAF50','#FF5722','#E91E63','#BBDEFB'];
+        for (let i = 0; i < 50; i++) {
+            const piece = document.createElement('div');
+            piece.className = 'confetti-piece';
+            piece.style.left = Math.random() * 100 + 'vw';
+            piece.style.top = '-10px';
+            piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+            piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+            piece.style.width = (6 + Math.random() * 8) + 'px';
+            piece.style.height = (6 + Math.random() * 8) + 'px';
+            piece.style.animationDuration = (1.5 + Math.random() * 1.5) + 's';
+            piece.style.animationDelay = (Math.random() * 0.5) + 's';
+            document.body.appendChild(piece);
+            setTimeout(() => piece.remove(), 3000);
+        }
+    }
+
+    // ============ SPLASH SCREEN ============
+    function startSplash() {
+        const text = "print('Hello!')";
+        let i = 0;
+        const el = document.getElementById('splashTyping');
+        const interval = setInterval(() => {
+            if (i < text.length) {
+                el.textContent = text.slice(0, i + 1);
+                i++;
+            } else {
+                clearInterval(interval);
+            }
+        }, 80);
+
+        setTimeout(() => {
+            showScreen('nameInput');
+        }, 3500);
+    }
+
+    // ============ SCREEN MANAGEMENT ============
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    // ============ NAME INPUT ============
+    const nameField = document.getElementById('nameField');
+    const startBtn = document.getElementById('startBtn');
+
+    nameField.addEventListener('input', () => {
+        startBtn.disabled = !nameField.value.trim();
+    });
+
+    nameField.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && nameField.value.trim()) submitName();
+    });
+
+    function submitName() {
+        state.name = nameField.value.trim();
+        saveState();
+        showScreen('mainApp');
+        updateUI();
+        renderTab();
+    }
+
+    // ============ THEME & LANGUAGE ============
+    function toggleTheme() {
+        if (state.theme === 'dark') state.theme = 'light';
+        else if (state.theme === 'light') state.theme = 'default';
+        else state.theme = 'dark';
+        applyTheme();
+        saveState();
+    }
+
+    function applyTheme() {
+        document.body.classList.remove('dark-mode', 'light-mode');
+        if (state.theme === 'dark') document.body.classList.add('dark-mode');
+        else if (state.theme === 'light') document.body.classList.add('light-mode');
+        const btn = document.getElementById('themeBtn');
+        if (btn) btn.textContent = state.theme === 'dark' ? '☀️' : state.theme === 'light' ? '🌙' : '🌓';
+    }
+
+    function toggleLang() {
+        state.lang = state.lang === 'ar' ? 'en' : 'ar';
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+        saveState();
+        updateUI();
+        renderTab();
+    }
+
+    function updateUI() {
+        const tr = T();
+        document.getElementById('headerTitle').textContent = state.lang === 'ar' ? 'أفق المعرفة' : 'Horizon';
+        document.getElementById('headerAvatar').textContent = state.name ? state.name.charAt(0).toUpperCase() : '?';
+        document.getElementById('headerName').textContent = state.name;
+        document.getElementById('navLessons').textContent = tr.lessons_label || tr.lessons_nav || tr.lessons;
+        document.getElementById('navTasks').textContent = tr.tasks;
+        document.getElementById('navChallenges').textContent = tr.challenges;
+        document.getElementById('navProfile').textContent = tr.profile;
+        // Fix nav labels
+        document.getElementById('navLessons').textContent = state.lang === 'ar' ? 'الدروس' : 'Lessons';
+        document.getElementById('navTasks').textContent = state.lang === 'ar' ? 'المهام' : 'Tasks';
+        document.getElementById('navChallenges').textContent = state.lang === 'ar' ? 'التحديات' : 'Challenges';
+        document.getElementById('navProfile').textContent = state.lang === 'ar' ? 'الملف' : 'Profile';
+    }
+
+    // ============ TAB SWITCHING ============
+    function switchTab(tab) {
+        state.currentTab = tab;
+        state.currentLesson = null;
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.querySelector(`.nav-item[data-tab="${tab}"]`).classList.add('active');
+        renderTab();
+    }
+
+    function renderTab() {
+        const content = document.getElementById('mainContent');
+        switch(state.currentTab) {
+            case 'lessons': renderLessons(content); break;
+            case 'tasks': renderTasks(content); break;
+            case 'challenges': renderChallenges(content); break;
+            case 'profile': renderProfile(content); break;
+        }
+    }
+
+    // ============ RENDER LESSONS ============
+    function renderLessons(el) {
+        if (state.currentLesson !== null) {
+            renderLessonDetail(el, state.currentLesson);
+            return;
+        }
+        const tr = T();
+        const enc = tr.encouragements[Math.floor(Math.random() * tr.encouragements.length)].replace('{name}', state.name);
+
+        let html = `
+            <div class="welcome-card animate-fade">
+                <h2>${tr.welcome}، ${state.name}! 👋</h2>
+                <p class="encourage">${enc}</p>
+                <div class="stats-row">
+                    <div class="stat-badge">⭐ ${tr.level} ${state.level}</div>
+                    <div class="stat-badge">🏆 ${state.points} ${tr.points}</div>
+                </div>
+            </div>
+            <h3 style="font-size:16px;font-weight:700;margin-bottom:12px;">${tr.subtitle}</h3>
+        `;
+
+        tr.lessons.forEach((lesson, idx) => {
+            const completed = state.completedLessons.includes(lesson.id);
+            html += `
+                <div class="lesson-card ${completed ? 'completed' : ''} animate-fade" style="animation-delay:${idx*80}ms" onclick="openLesson(${lesson.id})">
+                    <div class="lesson-icon">${lesson.icon}</div>
+                    <div class="lesson-info">
+                        <h4>${lesson.title}</h4>
+                        <p>${lesson.desc}</p>
+                    </div>
+                    ${completed ? '<div class="check-mark">✓</div>' : '<span class="arrow">‹</span>'}
+                </div>
+            `;
+        });
+        el.innerHTML = html;
+    }
+
+    function openLesson(id) {
+        state.currentLesson = id;
+        renderTab();
+    }
+
+    // ============ RENDER LESSON DETAIL ============
+    function renderLessonDetail(el, lessonId) {
+        const tr = T();
+        const lesson = tr.lessons.find(l => l.id === lessonId);
+        if (!lesson) return;
+        const completed = state.completedLessons.includes(lessonId);
+        const lessonIdx = tr.lessons.findIndex(l => l.id === lessonId);
+
+        // Process content with keywords
+        const processedContent = lesson.content.replace(/<keyword>(.*?)<\/keyword>/g, '<span class="keyword">$1</span>');
+
+        // Code explanations
+        let explainHtml = '';
+        if (lesson.codeExplain) {
+            explainHtml = `<div class="code-explain animate-fade" style="animation-delay:200ms">
+                <h3>${tr.codeExplain}</h3>`;
+            lesson.codeExplain.forEach((item, i) => {
+                const processedExplain = item.explain.replace(/<keyword>(.*?)<\/keyword>/g, '<span class="keyword">$1</span>');
+                explainHtml += `
+                    <div class="code-line-explain" style="animation-delay:${(i+1)*100}ms">
+                        <code class="code-text">${item.code}</code>
+                        <div class="explain-text">${processedExplain}</div>
+                    </div>`;
+            });
+            explainHtml += '</div>';
+        }
+
+        let html = `
+            <div class="lesson-detail">
+                <button class="back-btn" onclick="state.currentLesson=null;renderTab();">${tr.back}</button>
+
+                <div class="detail-card animate-fade">
+                    <div class="detail-header">
+                        <div class="detail-icon">${lesson.icon}</div>
+                        <div class="detail-title">
+                            <h1>${lesson.title}</h1>
+                            <p>${lesson.desc}</p>
+                        </div>
+                        ${completed ? '<div class="check-mark" style="margin-right:auto">✓</div>' : ''}
+                    </div>
+                    <div class="lesson-content">${processedContent}</div>
+                </div>
+
+                ${explainHtml}
+
+                <div class="activity-section animate-fade" style="animation-delay:300ms">
+                    <h3>${tr.activity}</h3>
+                    <p>${lesson.activity}</p>
+
+                    <div class="code-editor-wrap">
+                        <div class="code-editor-header">
+                            <div class="code-dots">
+                                <span style="background:#FF5F56"></span>
+                                <span style="background:#FFBD2E"></span>
+                                <span style="background:#27C93F"></span>
+                            </div>
+                            <span>Python</span>
+                        </div>
+                        <textarea class="code-editor" id="codeInput_${lessonId}" placeholder="اكتب الكود هنا... / Write your code here..." dir="ltr"></textarea>
+                    </div>
+
+                    <div class="action-btns">
+                        <button class="btn btn-primary" onclick="checkCode(${lessonId})">
+                            ${tr.tryCode}
+                        </button>
+                        <button class="btn btn-outline" onclick="showAnswer(${lessonId})">
+                            ${tr.showResult}
+                        </button>
+                    </div>
+
+                    <div id="result_${lessonId}"></div>
+                </div>
+
+                <div class="nav-btns">
+                    ${lessonIdx > 0 ? `<button class="btn btn-secondary" onclick="openLesson(${tr.lessons[lessonIdx-1].id})">${tr.prev}</button>` : ''}
+                    ${lessonIdx < tr.lessons.length - 1 ? `<button class="btn btn-primary" onclick="openLesson(${tr.lessons[lessonIdx+1].id})">${tr.next}</button>` : ''}
+                </div>
+            </div>
+        `;
+        el.innerHTML = html;
+    }
+
+    function checkCode(lessonId) {
+        const tr = T();
+        const lesson = tr.lessons.find(l => l.id === lessonId);
+        const input = document.getElementById(`codeInput_${lessonId}`);
+        const resultEl = document.getElementById(`result_${lessonId}`);
+        const userCode = input.value.trim().toLowerCase();
+
+        state.codeRuns++;
+        saveState();
+
+        if (userCode.includes(lesson.answer.toLowerCase()) && userCode.includes('print')) {
+            if (!state.completedLessons.includes(lessonId)) {
+                state.completedLessons.push(lessonId);
+                addPoints(50);
+            }
+            resultEl.innerHTML = `<div class="result-box success">${tr.correct}</div>`;
+            showConfetti();
+        } else {
+            resultEl.innerHTML = `
+                <div class="result-box error">
+                    ${tr.incorrect}
+                    <div class="hint-text">💡 ${lesson.hint}</div>
+                </div>`;
+        }
+    }
+
+    function showAnswer(lessonId) {
+        const tr = T();
+        const lesson = tr.lessons.find(l => l.id === lessonId);
+        const resultEl = document.getElementById(`result_${lessonId}`);
+
+        if (!state.completedLessons.includes(lessonId)) {
+            state.completedLessons.push(lessonId);
+            addPoints(50);
+        }
+
+        resultEl.innerHTML = `
+            <div class="result-box success">${tr.correct}</div>
+            <div class="code-editor-wrap" style="margin-top:8px">
+                <div class="code-editor-header">
+                    <div class="code-dots">
+                        <span style="background:#FF5F56"></span>
+                        <span style="background:#FFBD2E"></span>
+                        <span style="background:#27C93F"></span>
+                    </div>
+                    <span>Python - Answer</span>
+                </div>
+                <pre class="code-editor" style="min-height:auto;resize:none;cursor:default" dir="ltr">${lesson.code}</pre>
+            </div>`;
+        showConfetti();
+    }
+
+    // ============ RENDER TASKS ============
+    function renderTasks(el) {
+        const tr = T();
+        let html = `<h2 style="font-size:20px;font-weight:700;margin-bottom:6px;">${state.lang === 'ar' ? 'المهام التفاعلية' : 'Interactive Tasks'}</h2>
+            <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">${tr.dailyTasks}</p>`;
+
+        tr.tasks.forEach((task, idx) => {
+            const completed = state.completedTasks.includes(task.id);
+            html += `
+                <div class="detail-card animate-fade" style="animation-delay:${idx*100}ms;margin-bottom:16px;">
+                    <h3 style="font-size:15px;font-weight:700;margin-bottom:6px;">${task.title} ${completed ? '✅' : ''}</h3>
+                    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">${task.desc}</p>
+                    <div class="code-editor-wrap">
+                        <div class="code-editor-header">
+                            <div class="code-dots">
+                                <span style="background:#FF5F56"></span>
+                                <span style="background:#FFBD2E"></span>
+                                <span style="background:#27C93F"></span>
+                            </div>
+                            <span>Python</span>
+                        </div>
+                        <textarea class="code-editor" id="taskInput_${task.id}" placeholder="اكتب الكود هنا..." dir="ltr" style="min-height:80px"></textarea>
+                    </div>
+                    <div class="action-btns">
+                        <button class="btn btn-primary" onclick="checkTask(${task.id})">
+                            ${tr.tryCode}
+                        </button>
+                    </div>
+                    <div id="taskResult_${task.id}"></div>
+                </div>`;
+        });
+        el.innerHTML = html;
+    }
+
+    function checkTask(taskId) {
+        const tr = T();
+        const task = tr.tasks.find(t => t.id === taskId);
+        const input = document.getElementById(`taskInput_${taskId}`);
+        const resultEl = document.getElementById(`taskResult_${taskId}`);
+        const userCode = input.value.trim().toLowerCase();
+
+        state.codeRuns++;
+        saveState();
+
+        if (userCode.includes(task.answer.toLowerCase()) && userCode.length > 5) {
+            if (!state.completedTasks.includes(taskId)) {
+                state.completedTasks.push(taskId);
+                addPoints(30);
+            }
+            resultEl.innerHTML = `<div class="result-box success">${tr.correct}</div>`;
+            showConfetti();
+        } else {
+            resultEl.innerHTML = `
+                <div class="result-box error">
+                    ${tr.incorrect}
+                    <div class="hint-text">💡 ${task.hint}</div>
+                </div>`;
+        }
+    }
+
+    // ============ RENDER CHALLENGES ============
+    function renderChallenges(el) {
+        const tr = T();
+        let html = `<h2 style="font-size:20px;font-weight:700;margin-bottom:16px;">${tr.dailyChallenges}</h2>`;
+
+        tr.challenges.forEach((ch, idx) => {
+            const completed = state.completedChallenges.includes(ch.id);
+            html += `
+                <div class="challenge-card animate-fade" style="animation-delay:${idx*150}ms;${completed ? 'opacity:0.6' : ''}" onclick="${completed ? '' : `showChallengeDetail(${ch.id})`}">
+                    <div class="challenge-num">${idx + 1}</div>
+                    <div class="lesson-info">
+                        <h4>${ch.title}</h4>
+                        <p>${ch.desc}</p>
+                    </div>
+                    ${completed ? '<div class="check-mark">✓</div>' : '<span class="arrow">‹</span>'}
+                </div>`;
+        });
+
+        html += '<div id="challengeDetail"></div>';
+        el.innerHTML = html;
+    }
+
+    function showChallengeDetail(chId) {
+        const tr = T();
+        const ch = tr.challenges.find(c => c.id === chId);
+        const detailEl = document.getElementById('challengeDetail');
+
+        detailEl.innerHTML = `
+            <div class="detail-card animate-slide-up" style="margin-top:16px;">
+                <h3 style="font-size:16px;font-weight:700;margin-bottom:8px;">${ch.title}</h3>
+                <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">${ch.desc}</p>
+                <div class="code-editor-wrap">
+                    <div class="code-editor-header">
+                        <div class="code-dots">
+                            <span style="background:#FF5F56"></span>
+                            <span style="background:#FFBD2E"></span>
+                            <span style="background:#27C93F"></span>
+                        </div>
+                        <span>Python - Solution</span>
+                    </div>
+                    <pre class="code-editor" style="min-height:auto;resize:none" dir="ltr">${ch.code}</pre>
+                </div>
+                <button class="btn btn-primary" style="margin-top:10px" onclick="completeChallenge(${chId})">✅ ${tr.next}</button>
+            </div>`;
+    }
+
+    function completeChallenge(chId) {
+        if (!state.completedChallenges.includes(chId)) {
+            state.completedChallenges.push(chId);
+            addPoints(40);
+        }
+        showConfetti();
+        setTimeout(() => renderTab(), 500);
+    }
+
+    // ============ RENDER PROFILE ============
+    function renderProfile(el) {
+        const tr = T();
+        const progressPercent = Math.min(100, ((state.points % 150) / 150) * 100);
+
+        const unlocked = tr.achievementsList.filter(a => {
+            if (a.id === 1) return state.completedLessons.length >= 1;
+            if (a.id === 2) return state.completedLessons.length >= 3;
+            if (a.id === 3) return state.completedLessons.length >= 5;
+            if (a.id === 4) return state.completedChallenges.length >= 1;
+            if (a.id === 5) return state.codeRuns >= 10;
+            return false;
+        });
+
+        let achievementsHtml = '';
+        tr.achievementsList.forEach(a => {
+            const isUnlocked = unlocked.some(u => u.id === a.id);
+            achievementsHtml += `
+                <div class="achievement-item ${isUnlocked ? 'unlocked' : 'locked'}">
+                    <span class="achievement-icon">${a.icon}</span>
+                    <div class="achievement-info">
+                        <h4>${a.title}</h4>
+                        <p>${a.desc}</p>
+                    </div>
+                    ${isUnlocked ? '<span style="margin-right:auto;color:var(--gold)">🏅</span>' : ''}
+                </div>`;
+        });
+
+        let loginHtml = '';
+        if (state.isLoggedIn) {
+            loginHtml = `
+                <div class="setting-row">
+                    <div class="setting-label">📧 <span style="font-size:12px">${state.email}</span></div>
+                    <button class="setting-btn" style="color:#EF5350;background:rgba(244,67,54,0.1)" onclick="doLogout()">${tr.logout}</button>
+                </div>`;
+        } else {
+            loginHtml = `
+                <button class="btn btn-primary" style="margin-top:8px" onclick="toggleLoginForm()">🔐 ${tr.login}</button>
+                <div id="loginForm" style="display:none"></div>`;
+        }
+
+        el.innerHTML = `
+            <div class="detail-card animate-fade" style="text-align:center;">
+                <div class="profile-avatar-wrap">
+                    <div class="profile-avatar">${state.name ? state.name.charAt(0).toUpperCase() : '?'}</div>
+                    <div class="level-badge">${state.level}</div>
+                </div>
+                <h2 style="font-size:20px;font-weight:700;margin-top:8px;">${state.name}</h2>
+                <p style="font-size:13px;color:var(--text-secondary)">${tr.level} ${state.level}</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width:${progressPercent}%"></div>
+                </div>
+                <p style="font-size:11px;color:var(--text-secondary)">${state.points} ${tr.points}</p>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-num">${state.completedLessons.length}</div>
+                        <div class="stat-label">${state.lang === 'ar' ? 'دروس' : 'Lessons'}</div>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <div class="stat-num">${state.completedTasks.length}</div>
+                        <div class="stat-label">${state.lang === 'ar' ? 'مهام' : 'Tasks'}</div>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <div class="stat-num">${state.completedChallenges.length}</div>
+                        <div class="stat-label">${state.lang === 'ar' ? 'تحديات' : 'Challenges'}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-card animate-fade" style="animation-delay:100ms">
+                <h3 style="font-size:15px;font-weight:700;margin-bottom:12px;">🏅 ${tr.achievements} (${unlocked.length}/${tr.achievementsList.length})</h3>
+                ${achievementsHtml}
+            </div>
+
+            <div class="settings-card animate-fade" style="animation-delay:200ms;margin-top:12px;">
+                <h3>⚙️ ${tr.settings}</h3>
+                <div class="setting-row">
+                    <div class="setting-label">🌐 ${tr.language}</div>
+                    <button class="setting-btn" onclick="toggleLang()">${state.lang === 'ar' ? 'English' : 'العربية'}</button>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-label">${state.theme === 'dark' ? '🌙' : '☀️'} ${tr.themeLabel}</div>
+                    <button class="setting-btn" onclick="toggleTheme()">${state.theme === 'dark' ? tr.light : tr.dark}</button>
+                </div>
+                ${loginHtml}
+            </div>
+        `;
+    }
+
+    function toggleLoginForm() {
+        const form = document.getElementById('loginForm');
+        const tr = T();
+        if (form.style.display === 'none') {
+            form.style.display = 'block';
+            form.innerHTML = `
+                <div class="login-form">
+                    <input type="email" id="loginEmail" class="input-field" placeholder="${tr.email}">
+                    <input type="password" id="loginPass" class="input-field" placeholder="${tr.password}">
+                    <div style="display:flex;gap:8px">
+                        <button class="btn btn-primary" style="flex:1" onclick="doLogin()">${tr.loginBtn}</button>
+                        <button class="btn btn-outline" style="flex:1" onclick="doLogin()">${tr.createAccount}</button>
+                    </div>
+                    <a class="forgot-link" style="margin-top:8px;display:block">${tr.forgot}</a>
+                </div>`;
+        } else {
+            form.style.display = 'none';
+        }
+    }
+
+    function doLogin() {
+        const email = document.getElementById('loginEmail').value.trim();
+        if (email) {
+            state.isLoggedIn = true;
+            state.email = email;
+            saveState();
+            renderTab();
+        }
+    }
+
+    function doLogout() {
+        state.isLoggedIn = false;
+        state.email = '';
+        saveState();
+        renderTab();
+    }
+
+    // ============ INIT ============
+    function init() {
+        createGeoBg();
+        applyTheme();
+
+        if (state.name) {
+            // Already has a name, skip splash and name input
+            showScreen('mainApp');
+            updateUI();
+            renderTab();
+        } else {
+            startSplash();
+        }
+    }
+
+    init();
+    </script>
+</body>
+</html>
